@@ -1,0 +1,57 @@
+{
+  "name": "pseudolab",
+  "version": "1.0.1",
+  "description": "PseudoLab - Intérprete de pseudocódigo compatible con PSeInt (.psc)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.pseudolab.app",
+    "productName": "PseudoLab",
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.ico",
+      {
+        "from": "../app",
+        "to": "app"
+      },
+      {
+        "from": "../examples",
+        "to": "examples"
+      }
+    ],
+    "extraMetadata": {},
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "PseudoLab-Portable-${version}.exe"
+    },
+    "fileAssociations": [
+      {
+        "ext": "psc",
+        "name": "PSeInt Pseudocode",
+        "description": "Archivo de pseudocódigo PSeInt/PseudoLab"
+      }
+    ]
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}

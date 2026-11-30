@@ -1,0 +1,21 @@
+'use strict';
+const { Interpreter } = require('../app/js/engine-interp.js');
+const V = require('../app/js/engine-eval.js');
+const C = require('../app/js/engine-core.js');
+const inter = new Interpreter({ output: t => process.stdout.write('OUT:' + JSON.stringify(t) + '\n'), input: async () => '0', clear: () => {}, esperarTecla: async () => {}, sleep: async () => {} });
+inter.load('SubAlgoritmo x<-foo1(a)\n x <- 2*a;\nFinSubAlgoritmo\nAlgoritmo Main\n escribir foo1(2);\nFinAlgoritmo');
+inter.memoria = new C.Memoria(inter, inter.mainFunc);
+inter.running = true;
+const foo1 = inter.subprocesos.get('FOO1');
+(async () => {
+	console.log('llamando evaluarFuncion directamente...');
+	const r = await V.evaluarFuncion(inter, foo1, '(2)', null, true);
+	console.log('evaluarFuncion =>', r.kind, r.value);
+	console.log('ahora con evaluarExpr...');
+	const expr = 'FOO1(2)';
+	const o1 = { v: 0 }, o2 = { v: expr.length - 1 };
+	const pos = V.buscarOperador(expr, o1, o2);
+	console.log('buscarOperador(FOO1(2)):', pos, 'char:', expr[pos], 'p1:', o1.v, 'p2:', o2.v);
+	const r2 = await V.evaluarExpr(inter, expr);
+	console.log('evaluarExpr =>', r2.kind, r2.value);
+})();

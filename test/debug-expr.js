@@ -1,0 +1,13 @@
+'use strict';
+const { Interpreter } = require('../app/js/engine-interp.js');
+const V = require('../app/js/engine-eval.js');
+const inter = new Interpreter({ output: t => {}, input: async () => '0', clear: () => {}, esperarTecla: async () => {}, sleep: async () => {} });
+inter.load('Algoritmo Main\n x <- 0;\nFinAlgoritmo');
+console.log('subprocesos:', [...inter.subprocesos.keys()]);
+inter.running = true;
+inter.memoria.escribirValor('A', require('../app/js/engine-core.js').DataValue.real(2));
+inter.memoria.definirTipo('A', require('../app/js/engine-core.js').VT_NUMERICA);
+const r = V.evaluarExpr(inter, '2*A');
+console.log('eval 2*A =>', r.kind, r.value, JSON.stringify(r.type));
+const r3 = V.evaluarExpr(inter, '(2*A;)');
+console.log('eval (2*A;) =>', r3.kind, r3.value, JSON.stringify(r3.type));

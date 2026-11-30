@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PseudoLab — Pseudocódigo compatible con PSeInt</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="toolbar">
+	<div class="brand">PseudoLab <span class="ext">.psc</span></div>
+	<div class="actions">
+		<button id="btn-new" title="Nuevo (Ctrl+N)">Nuevo</button>
+		<button id="btn-open" title="Abrir .psc (Ctrl+O)">Abrir</button>
+		<button id="btn-save" title="Guardar .psc (Ctrl+S)">Guardar</button>
+		<span class="sep"></span>
+		<button id="btn-run" class="primary" title="Ejecutar (F9)">&#9654; Ejecutar</button>
+		<button id="btn-stop" title="Detener" disabled>&#9632; Detener</button>
+		<span class="sep"></span>
+		<select id="sel-example" title="Ejemplos">
+			<option value="">Ejemplos…</option>
+		</select>
+		<button id="btn-help" title="Ayuda de sintaxis">Ayuda</button>
+	</div>
+	<div id="file-label">sin título.psc</div>
+	<input type="file" id="file-input" accept=".psc,.txt" hidden>
+</header>
+<main>
+	<section id="editor-pane">
+		<div id="errors-bar" hidden></div>
+		<div id="editor-wrap">
+			<div id="gutter">1</div>
+			<div id="code-area">
+				<pre id="highlight" aria-hidden="true"><code id="highlight-code"></code></pre>
+				<textarea id="editor" spellcheck="false" wrap="off" placeholder="Algoritmo sin_titulo&#10;&#9;Escribir &quot;Hola mundo&quot;;&#10;FinAlgoritmo"></textarea>
+			</div>
+		</div>
+		<div id="statusbar">
+			<span id="status">Listo.</span>
+			<span id="cursor-pos">Línea 1, Col 1</span>
+		</div>
+	</section>
+	<aside id="side-pane">
+		<div class="panel">
+			<div class="panel-title">Consola</div>
+			<div id="console"></div>
+			<div id="input-row" hidden>
+				<span>&gt;</span>
+				<input id="console-input" type="text" autocomplete="off">
+			</div>
+			<div id="console-hint">Pulse <b>Ejecutar</b> (F9) para correr el pseudocódigo.</div>
+			<div class="console-actions">
+				<button id="btn-clear">Limpiar consola</button>
+				<button id="btn-key" hidden>Pulsar tecla</button>
+			</div>
+		</div>
+		<div class="panel">
+			<div class="panel-title">Variables</div>
+			<div id="vars"><em>Sin ejecución.</em></div>
+		</div>
+	</aside>
+</main>
+<div id="help-modal" hidden>
+	<div id="help-box">
+		<div class="panel-title">Sintaxis compatible con PSeInt <button id="btn-help-close">Cerrar</button></div>
+		<div id="help-body"></div>
+	</div>
+</div>
+<script src="js/engine-core.js"></script>
+<script src="js/engine-eval.js"></script>
+<script src="js/engine-parser.js"></script>
+<script src="js/engine-interp.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
