@@ -5,7 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win portable nsis"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -37,11 +37,26 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
     "portable": {
       "artifactName": "PseudoLab-Portable-${version}.exe"
+    },
+    "nsis": {
+      "artifactName": "PseudoLab-Setup-${version}.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PseudoLab"
     },
     "fileAssociations": [
       {

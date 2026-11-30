@@ -4,9 +4,13 @@ Intérprete de pseudocódigo en español, compatible con la sintaxis de **PSeInt
 Gramática y semántica derivadas del código fuente oficial de PSeInt
 (`https://sourceforge.net/p/pseint/code`, rama `master`).
 
-- **App web**: abrir `app/index.html` en cualquier navegador moderno.
-- **App de escritorio portable (Windows x64)**: `electron/dist/PseudoLab-Portable-1.0.1.exe`
-  (no requiere instalación; abre y guarda archivos `.psc`).
+- **App web**: abrir `app/index.html` en cualquier navegador moderno, o visitar
+  **https://jzgapps.github.io/pseudolab/** (GitHub Pages).
+- **App de escritorio (Windows x64)** — descargar desde
+  [Releases](https://github.com/jzgapps/pseudolab/releases):
+  - `PseudoLab-Setup-1.0.1.exe` — instalador (asistente, elige carpeta, crea accesos directos).
+  - `PseudoLab-Portable-1.0.1.exe` — portable (no requiere instalación).
+  Ambos abren y guardan archivos `.psc`.
 - **Extensión de archivos**: `.psc` (la misma que PSeInt; los archivos son
   intercambiables).
 
@@ -83,7 +87,7 @@ node test/diff-one.js <nombre>  # diff detallado esperado/obtenido
 cd electron
 npm install
 npm start          # ejecutar en desarrollo
-npm run dist       # generar portable en dist/
+npm run dist       # genera portable + instalador NSIS en dist/
 ```
 
 ## Notas

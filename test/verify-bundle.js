@@ -4,20 +4,31 @@ const asar = require('../electron/node_modules/@electron/asar');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const tmp = path.join(os.tmpdir(), 'plverify');
-fs.mkdirSync(tmp, { recursive: true });
-const AR = 'dist/win-unpacked/resources/app.asar';
-process.chdir(path.join(__dirname, '..', 'electron'));
-for (const f of ['\\app\\js\\app.js', '\\app\\css\\style.css']) {
-	try {
-		const data = asar.extractFile(AR, f);
-		fs.writeFileSync(path.join(tmp, path.basename(f)), data);
-		console.log('extraido:', f);
-	} catch (e) { console.log('FALLO:', f, e.message); process.exit(1); }
+
+const AR = path.join(__dirname, '..', 'electron', 'dist', 'win-unpacked', 'resources', 'app.asar');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plverify-'));
+asar.extractAll(AR, tmp);
+
+const read = (p) => fs.readFileSync(path.join(tmp, p), 'utf8');
+const appjs = read(path.join('app', 'js', 'app.js'));
+const css = read(path.join('app', 'css', 'style.css'));
+const html = read(path.join('app', 'index.html'));
+
+const checks = {
+	'stopExecution (Detener durante Leer)': appjs.includes('stopExecution'),
+	'F9/Ctrl+S globales en document': appjs.includes("document.addEventListener('keydown'"),
+	'gutter con join (numeración vertical)': appjs.includes('g.join'),
+	'white-space: pre en #gutter': /#gutter\s*\{[^}]*white-space:\s*pre/.test(css),
+	'favicon en index.html': html.includes('favicon.png'),
+	'motores empaquetados': fs.existsSync(path.join(tmp, 'app', 'js', 'engine-parser.js')),
+	'ejemplos empaquetados': fs.existsSync(path.join(tmp, 'examples', 'hola_mundo.psc')),
+	'icono empaquetado': fs.existsSync(path.join(tmp, 'icon.ico')),
+};
+
+let ok = true;
+for (const [k, v] of Object.entries(checks)) {
+	console.log((v ? 'OK   ' : 'FALLO') + ' ' + k);
+	if (!v) ok = false;
 }
-const appjs = fs.readFileSync(path.join(tmp, 'app.js'), 'utf8');
-console.log('stopExecution:', appjs.includes('stopExecution'));
-console.log('F9 global:', appjs.includes("document.addEventListener('keydown'"));
-console.log('gutter join:', appjs.includes("g.join"));
-const css = fs.readFileSync(path.join(tmp, 'style.css'), 'utf8');
-console.log('gutter pre:', /#gutter\s*\{[^}]*white-space:\s*pre/.test(css));
+fs.rmSync(tmp, { recursive: true, force: true });
+process.exit(ok ? 0 : 1);
