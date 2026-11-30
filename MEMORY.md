@@ -42,8 +42,25 @@ PseudoLab/
   menú al detener durante `Leer`.
 - **2026-11-30** — Migración completa de `Desktop\PseudoLab` a
   `Desktop\Apps REA\PseudoLab` (copia sincronizada 9585 archivos, carpeta de
-  origen eliminada); creados `AGENTS.md` y `MEMORY.md`; repositorio GitHub
-  actualizado, GitHub Pages y Release.
+  origen vaciada); creados `AGENTS.md` y `MEMORY.md`.
+- **2026-11-30** — Repo GitHub `jzgapps/pseudolab` reescrito: `git init` nuevo,
+  eliminado el repo anidado residual `app/.git` (remoto viejo `pseudolab-jz`),
+  push forzado a `main` (46 archivos). `.gitignore` excluye `pseint-src/`,
+  `electron/node_modules/`, `electron/dist/`, `__pycache__/`.
+- **2026-11-30** — GitHub Pages migrado de *legacy (Jekyll)* a **workflow
+  Actions**: `.github/workflows/pages.yml` publica `app/`; Pages API
+  `PATCH`/`PUT build_type=workflow` (usar **PUT**, el PATCH devuelve 404).
+  Sitio: https://jzgapps.github.io/pseudolab/ (favicon 64 px regenerado).
+- **2026-11-30** — Favicon regenerado a 64 px desde `electron/make-icon.py`
+  (`png_bytes(64)`); `app/favicon.png` = 305 bytes.
+- **2026-11-30** — Build con **NSIS** añadido: `npm run dist` genera
+  `PseudoLab-Portable-1.0.1.exe` (70,9 MB) y `PseudoLab-Setup-1.0.1.exe`
+  (71,1 MB, asistente, oneClick=false). Instalador probado en silencio
+  (`/S`): exit 0, app instalada y respondiendo.
+- **2026-11-30** — Release **v1.0.1** publicada (Latest) con ambos binarios:
+  https://github.com/jzgapps/pseudolab/releases/tag/v1.0.1
+  (el primer intento falló por DNS transitorio y dejó un draft; se re-subieron
+  los assets y se publicó con `gh release edit --draft=false`).
 
 ## Decisiones y trampas
 
@@ -66,9 +83,9 @@ PseudoLab/
 
 ## Pendientes
 
-- [ ] Verificar/limpiar el directorio vacío `Desktop\PseudoLab` (bloqueado por
-      un proceso; borrar cuando se libere).
-- [ ] Confirmar despliegue de GitHub Pages tras el cambio de fuente a Actions
-      (workflow desde `app/`).
-- [ ] Revisar favicon (PNG de 32 px / 179 bytes es pequeño; considerar 48–64 px).
+- [ ] Borrar `Desktop\PseudoLab` (queda **vacío**, pero un proceso retiene el
+      handle del directorio; liberar y `rd /s /q` — ya falló 4 veces).
+- [ ] Acciones con Node 20 deprecado en el workflow de Pages (avisado por
+      GitHub): subir `actions/checkout@v5`, `configure-pages@v6`,
+      `upload-pages-artifact@v4`, `deploy-pages@v5`.
 - [ ] Posible port a Rust (ver informe de viabilidad en la conversación).
