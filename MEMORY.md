@@ -83,12 +83,12 @@ PseudoLab/
 
 ## Pendientes
 
-- [ ] Borrar `Desktop\PseudoLab` (queda **vacío**, pero un proceso retiene el
-      handle del directorio; liberar y `rd /s /q` — ya falló 4 veces).
-- [ ] Acciones con Node 20 deprecado en el workflow de Pages (avisado por
-      GitHub): subir `actions/checkout@v5`, `configure-pages@v6`,
-      `upload-pages-artifact@v4`, `deploy-pages@v5`.
-- [x] Port a Rust: motor completado en la rama `rust` (suite 179/180). Faltan binarios de escritorio (Tauri) y web WASM en `/rust`.
+- [x] Borrar `Desktop\PseudoLab` (eliminada por el usuario; ya no es pendiente).
+- [x] Acciones de Pages migradas a `checkout@v5`, `configure-pages@v6`,
+      `upload-pages-artifact@v4`, `deploy-pages@v5` (ver Fase B abajo).
+- [x] Port a Rust: motor completado en la rama `rust` (suite 179/180).
+- [x] Fases restantes completadas (WASM, web `/rust`, Tauri, Release) — ver
+      entrada **2026-12-02** al final de este archivo.
 
 
 ## 2026-11-30 - Port a Rust (rama ``rust``)
@@ -126,3 +126,68 @@ PseudoLab/
 - ``test-eval.js`` (scratch): ``2 ^ 10`` con espacios da 1 porque se llama a
   ``evaluarExpr`` sin normalizar la expresion; el JS de referencia se comporta
   igual y en programas reales ambos motores dan 1024.
+
+## 2026-12-02 - Fases A-D: WASM, web /rust, Tauri y Release rust-v1.0.0
+
+Todas las fases del port completadas y verificadas. Los cambios se hicieron en
+el worktree ``..\PseudoLab-Rust`` (rama ``rust``) y se fusionaron a ``main``
+(fast-forward); Pages redesplegado y Release publicada.
+
+### Fase A - Motor WASM (``rust/pseudolab-wasm``)
+
+- Crate ``cdylib`` + ``wasm-bindgen 0.2.130`` (CLI exacta del Cargo.lock) con
+  API: ``parse(src, utf8, flags)`` y ``run(src, utf8, flags, tokens)`` ->
+  JSON (``events/vars/stack/main/line/status/error``).
+- Replay determinista: PRNG con semilla fija en el core; el motor se detiene
+  en ``need_input|need_key|sleep`` y re-ejecuta desde el inicio con los
+  tokens precargados; el adaptador solo emite los eventos NUEVOS (delta
+  ``delivered``).
+- ``WebIo`` (Io con ``interactive()=true``), sin eco de input; ``Lang::
+  aplicar_flag`` movido a ``pseudolab-core`` (compartido con el CLI).
+- Salida byte-cruda: latin1 (byte=code unit); si hay unidades >255 se codifica
+  UTF-8 completo con flag ``utf8`` que gobierna tambien la decodificacion.
+- Verificado: ``node test/run-wasm.js`` -> **179/180** (mismo unico fallo
+  aceptado).
+
+### Fase B - Web ``/rust`` en Pages
+
+- ``web-rust/``: ``index.html`` (clona el de ``app/``), ``js/engine-wasm.js``
+  (adaptador que expone ``window.PseudoInterpreter`` con la MISMA interfaz que
+  ``engine-interp.js``, asi ``app.js`` no cambia), ``js/tauri-bridge.js`` y el
+  glue versionado ``pseudolab_wasm.js`` + ``pseudolab_wasm_bg.wasm`` (447 KB).
+- ``scripts/build-site.js`` compone ``site/``: raiz = version JS (index/css/js/
+  favicon) + ``rust/`` autocontenido (copia de web-rust + css, favicon y
+  ``js/app.js`` de la version JS). Tauri usa ``frontendDist=site/rust``.
+- ``pages.yml``: compone con ``node scripts/build-site.js`` y sube ``site``;
+  acciones migradas a ``checkout@v5``, ``configure-pages@v6``,
+  ``upload-pages-artifact@v4``, ``deploy-pages@v5``.
+- Verificado en vivo: ``https://jzgapps.github.io/pseudolab/`` (JS) y
+  ``https://jzgapps.github.io/pseudolab/rust/`` (WASM) -> E2E en navegador
+  real: Escribir+Leer+variables OK, sin errores de consola. Despues hubo que
+  recomponer el sitio porque la raiz quedo en 404 (site/ sin index.html).
+
+### Fase C - Escritorio Tauri 2 (``rust/pseudolab-tauri``)
+
+- Frontend = ``site/rust`` (mismo UI + motor WASM); comandos ``open_psc``/
+  ``save_psc`` con ``rfd`` (dialogos nativos); ``tauri-bridge.js`` expone
+  ``window.pseudolab`` con la API del preload de Electron, y ``app.js``
+  gana ``hasNative()`` (Electron o Tauri) sin romper la version JS.
+- Iconos con ``tauri icon app/favicon.png``. Targets: NSIS unicamente
+  (Tauri v2 ya no tiene target ``portable``; el exe con assets embebidos
+  cumple esa funcion).
+- Build OK: ``pseudolab.exe`` (6,8 MB) + ``PseudoLab_1.0.0_x64-setup.exe``
+  (1,7 MB); exe lanzado y respondiendo con ventana correcta.
+- Trampas: ``frontendDist`` relativo a ``src-tauri/`` (tres niveles ``../../../``);
+  ``rust/.gitignore`` debe ignorar ``pseudolab-tauri/src-tauri/target/``;
+  ``pseudolab-tauri`` va en ``exclude`` del workspace (tiene su propio
+  Cargo.lock y perfiles).
+
+### Fase D - Merge, Pages y Release
+
+- Commits en ``rust``: ``039e374`` (port), ``672658a`` (WASM+web+Tauri),
+  ``bb04bfa`` (site autocontenido); fusion fast-forward a ``main`` + push.
+- Tag ``rust-v1.0.0`` + Release con instalador NSIS y portable:
+  https://github.com/jzgapps/pseudolab/releases/tag/rust-v1.0.0
+- Verificacion final: ``node test/run-rust.js`` 179/180,
+  ``node test/run-wasm.js`` 179/180, Pages 200 en todas las rutas,
+  E2E navegador en la URL publica.

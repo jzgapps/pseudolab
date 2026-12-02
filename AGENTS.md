@@ -74,5 +74,24 @@ node test/run-rust.js <dirTests> <exe> <filtro>             # argumentos opciona
 
 - Esperado: **179/180** (unico fallo aceptado ``20120202-2b``).
 - Trazas opt-in: ``PSL_TRACE=1`` (parser) y ``--debug-line`` (CLI).
-- Tareas pendientes del port: binarios de escritorio (Tauri) y web WASM en
-  ``/rust`` del sitio Pages.
+
+## Port a Rust - entregado (ver MEMORY.md 2026-12-02)
+
+- Motor, CLI, WASM (``rust/pseudolab-wasm``), web ``/rust`` en Pages
+  (``web-rust/`` + ``scripts/build-site.js``) y escritorio Tauri
+  (``rust/pseudolab-tauri``) completados. Release ``rust-v1.0.0``.
+- Verificacion de la capa web/WASM:
+
+```powershell
+node test/run-wasm.js        # suite sobre el wasm (179/180)
+node scripts/build-site.js   # recomponer site/ tras tocar app/ o web-rust/
+```
+
+- El glue WASM esta versionado en ``web-rust/js/``; para regenerarlo:
+
+```powershell
+cd rust
+cargo build -p pseudolab-wasm --release --target wasm32-unknown-unknown
+wasm-bindgen --target web --out-dir ..\web-rust\js --out-name pseudolab_wasm `
+  target\wasm32-unknown-unknown\release\pseudolab_wasm.wasm
+```
