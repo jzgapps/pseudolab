@@ -1,0 +1,11 @@
+[package]
+name = "pseudolab-cli"
+version = "1.0.0"
+edition = "2021"
+
+[[bin]]
+name = "pseudolab-cli"
+path = "src/main.rs"
+
+[dependencies]
+pseudolab-core = { path = "../pseudolab-core" }

@@ -1,0 +1,8 @@
+[package]
+name = "pseudolab-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Motor de pseudocódigo compatible con PSeInt (port a Rust)"
+
+[dependencies]

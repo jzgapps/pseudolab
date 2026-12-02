@@ -88,4 +88,41 @@ PseudoLab/
 - [ ] Acciones con Node 20 deprecado en el workflow de Pages (avisado por
       GitHub): subir `actions/checkout@v5`, `configure-pages@v6`,
       `upload-pages-artifact@v4`, `deploy-pages@v5`.
-- [ ] Posible port a Rust (ver informe de viabilidad en la conversación).
+- [x] Port a Rust: motor completado en la rama `rust` (suite 179/180). Faltan binarios de escritorio (Tauri) y web WASM en `/rust`.
+
+
+## 2026-11-30 - Port a Rust (rama ``rust``)
+
+- Workspace Cargo en ``rust/``: ``pseudolab-core`` (motor) + ``pseudolab-cli``
+  (CLI). Aislado en worktree ``..\PseudoLab-Rust`` sobre la rama ``rust``;
+  el repo principal sigue intacto en ``main``.
+- Port 1:1 desde ``app/js/engine-*.js``: parser (SynCheck), eval, memoria,
+  builtins, interpretador. Cadenas ``Vec<u8>`` (latin1), mismo contrato de
+  errores (``is_syntax``) y mismo formato de salida que ``test/run-one.js``.
+- **Suite oficial: 179/180** - identico al motor JS; unico fallo aceptado
+  ``20120202-2b``.
+- Bugs del port corregidos (los mas relevantes):
+  1. ``to_upper_esp``/``to_lower_esp`` no convertian a-z/A-Z (SynError 68 masivos).
+  2. ``syn_check_aux2`` corrompia strings con comillas de cierre.
+  3. El runner strippeaba las comillas de ``--input="..."`` (el harness JS las
+     conserva literales).
+  4. DEFINIR: el JS *reemplaza* el espacio por ``,`` al cortar el tipo; el port
+     lo *insertaba`` (variables definidas como ``"A "``) -> resolvio 9 tests.
+  5. ``Step::Next``: el bucle principal necesita ``x = nx + 1`` (JS hace ``x++``
+     al final de cada iteracion, engine-parser.js 1312); sin ese ``+1`` el parser
+     no avanzaba (cuelgue) y con ``x += 1`` simple se reprocesaba ``FINSI``
+     (SynError 110 falsos).
+  6. ``exec_para_cada``: faltaba el ``')'`` inicial de ``elemento`` (JS 495) ->
+     clave ``"R(1"`` en vez de ``"R(1)"`` y lecturas vacias.
+  7. ``resolve`` (alias por referencia): el guard antciclo comparaba solo el
+     nombre base y cortaba cadenas legitimas ``A(x1)->A(x2)->A(principal)``
+     (subproceso-16). Ahora se detecta ciclo por (puntero a memoria, nombre).
+  8. ``current_func`` no se establecia en la cabecera PROCESO/SUBPROCESO
+     (tipos de retorno en FINFUNCION).
+- CLI: ``pseudolab-cli <archivo.psc> [--clave=valor ...]`` - flags ``.arg`` con
+  comillas literales, salida byte-cruda, ``=== Line N: SynError|ExeError CODE``.
+- Trazas opt-in de depuracion: ``PSL_TRACE=1`` (parser: pass/line/catch) y
+  ``--debug-line`` (CLI). No afectan al comportamiento por defecto.
+- ``test-eval.js`` (scratch): ``2 ^ 10`` con espacios da 1 porque se llama a
+  ``evaluarExpr`` sin normalizar la expresion; el JS de referencia se comporta
+  igual y en programas reales ambos motores dan 1024.

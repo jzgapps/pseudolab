@@ -57,3 +57,22 @@ npm run dist                     # portable + instalador en electron/dist/
 - Al detener con Detener durante `Leer`/`Esperar Tecla` hay que resolver las
   promesas pendientes (`inputResolve`/`keyResolve`); si no, `running` queda en
   true y el menú se bloquea para siempre.
+
+## Port a Rust (rama ``rust``)
+
+- Workspace Cargo en ``rust/``: ``pseudolab-core`` (motor, port 1:1 de
+  ``app/js/engine-*.js``) + ``pseudolab-cli`` (CLI con el mismo contrato de
+  ``test/run-one.js``).
+- Verificacion obligatoria tras cambios en el motor:
+
+```powershell
+$env:PATH = "C:\Users\<usuario>\.cargo\bin;" + $env:PATH   # cargo en el PATH
+cd rust; cargo build                                        # compila el CLI
+cd ..; node test/run-rust.js                                # suite (180 casos)
+node test/run-rust.js <dirTests> <exe> <filtro>             # argumentos opcionales
+```
+
+- Esperado: **179/180** (unico fallo aceptado ``20120202-2b``).
+- Trazas opt-in: ``PSL_TRACE=1`` (parser) y ``--debug-line`` (CLI).
+- Tareas pendientes del port: binarios de escritorio (Tauri) y web WASM en
+  ``/rust`` del sitio Pages.
