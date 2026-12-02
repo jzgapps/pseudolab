@@ -25,13 +25,10 @@ jobs:
         uses: actions/checkout@v5
       - name: Setup Pages
         uses: actions/configure-pages@v6
-      - name: Componer sitio (app/ + rust/)
+      - name: Componer sitio (raíz JS + rust/ autocontenido)
         # El sitio sirve la versión JS en / y la versión Rust/WASM en /rust.
         # Los artefactos WASM están versionados en web-rust/ (ver AGENTS.md).
-        run: |
-          mkdir -p site
-          cp -r app site/app
-          cp -r web-rust site/rust
+        run: node scripts/build-site.js
       - name: Upload artifact (app web + versión Rust/WASM en /rust)
         uses: actions/upload-pages-artifact@v4
         with:
