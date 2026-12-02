@@ -14,3 +14,6 @@ __pycache__/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Sitio compuesto (app/ + rust/) para Pages y Tauri
+site/

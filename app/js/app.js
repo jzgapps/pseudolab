@@ -286,6 +286,9 @@
 
 	/* ---------------- archivos .psc ---------------- */
 	function isElectron() { return !!(window.pseudolab && window.pseudolab.isElectron); }
+	// nativo = Electron o Tauri (ambos exponen window.pseudolab con
+	// openFile/saveFile; ver app/js/app.js rama Electron y web-rust/js/tauri-bridge.js)
+	function hasNative() { return !!(window.pseudolab && (window.pseudolab.isElectron || window.pseudolab.isTauri)); }
 	function setFile(name, filePath) {
 		currentFile = name;
 		if (filePath !== undefined) currentPath = filePath;
@@ -302,7 +305,7 @@
 	async function openFile() {
 		if (running) return;
 		try {
-			if (isElectron()) {
+			if (hasNative()) {
 				const r = await window.pseudolab.openFile();
 				if (r) { editor.value = r.content; setFile(r.name, r.filePath || null); }
 			} else {
@@ -329,7 +332,7 @@
 	async function saveFile() {
 		const content = editor.value;
 		try {
-			if (isElectron()) {
+			if (hasNative()) {
 				const r = await window.pseudolab.saveFile(currentFile, content, currentPath);
 				if (r) { setFile(r.name, r.filePath); setStatus('Guardado.'); }
 			} else {
@@ -414,5 +417,7 @@
 				}
 			} catch (e) { setStatus('No se pudo abrir: ' + e.message); }
 		});
+	} else if (window.pseudolab && window.pseudolab.isTauri) {
+		setStatus('PseudoLab listo (escritorio, motor Rust/WASM).');
 	}
 })();

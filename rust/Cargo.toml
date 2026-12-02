@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["pseudolab-core", "pseudolab-cli"]
+members = ["pseudolab-core", "pseudolab-cli", "pseudolab-wasm"]
+# La app Tauri tiene su propio workspace (src-tauri) y sus perfiles de release.
+exclude = ["pseudolab-tauri"]
 
 [workspace.package]
 version = "1.0.0"

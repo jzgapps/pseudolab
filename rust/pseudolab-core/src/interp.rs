@@ -33,6 +33,34 @@ pub struct Lang {
     pub protect_for_counter: bool,
 }
 
+impl Lang {
+    /// nombre de flag del `.arg` original -> campo de Lang (compartido por
+    /// el CLI y la capa WASM; el mapa es1:1 con `run-one.js`).
+    pub fn aplicar_flag(&mut self, nombre: &str, valor: bool) {
+        match nombre {
+            "integer_only_switch" => self.integer_only_switch = valor,
+            "force_define_vars" => self.force_define_vars = valor,
+            "force_init_vars" => self.force_init_vars = valor,
+            "force_semicolon" => self.force_semicolon = valor,
+            "base_zero_arrays" => self.base_zero_arrays = valor,
+            "allow_concatenation" => self.allow_concatenation = valor,
+            "allow_dinamyc_dimensions" => self.allow_dynamic_dimensions = valor,
+            "overload_equal" => self.overload_equal = valor,
+            "coloquial_conditions" => self.coloquial_conditions = valor,
+            "lazy_syntax" => self.lazy_syntax = valor,
+            "word_operators" => self.word_operators = valor,
+            "enable_user_functions" => self.enable_user_functions = valor,
+            "enable_string_functions" => self.enable_string_functions = valor,
+            "deduce_negative_for_step" => self.deduce_negative_step = valor,
+            "allow_accents" => self.allow_accents = valor,
+            "allow_repeat_while" => self.allow_repeat_while = valor,
+            "allow_for_each" => self.allow_for_each = valor,
+            "protect_for_counter" => self.protect_for_counter = valor,
+            _ => {}
+        }
+    }
+}
+
 impl Default for Lang {
     fn default() -> Self {
         Lang {

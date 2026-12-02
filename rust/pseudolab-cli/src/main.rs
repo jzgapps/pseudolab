@@ -14,31 +14,6 @@ use std::env;
 use std::fs;
 use std::process;
 
-/// nombre de flag del .arg original -> campo de Lang.
-fn aplicar_flag(lang: &mut Lang, nombre: &str, valor: bool) {
-    match nombre {
-        "integer_only_switch" => lang.integer_only_switch = valor,
-        "force_define_vars" => lang.force_define_vars = valor,
-        "force_init_vars" => lang.force_init_vars = valor,
-        "force_semicolon" => lang.force_semicolon = valor,
-        "base_zero_arrays" => lang.base_zero_arrays = valor,
-        "allow_concatenation" => lang.allow_concatenation = valor,
-        "allow_dinamyc_dimensions" => lang.allow_dynamic_dimensions = valor,
-        "overload_equal" => lang.overload_equal = valor,
-        "coloquial_conditions" => lang.coloquial_conditions = valor,
-        "lazy_syntax" => lang.lazy_syntax = valor,
-        "word_operators" => lang.word_operators = valor,
-        "enable_user_functions" => lang.enable_user_functions = valor,
-        "enable_string_functions" => lang.enable_string_functions = valor,
-        "deduce_negative_for_step" => lang.deduce_negative_step = valor,
-        "allow_accents" => lang.allow_accents = valor,
-        "allow_repeat_while" => lang.allow_repeat_while = valor,
-        "allow_for_each" => lang.allow_for_each = valor,
-        "protect_for_counter" => lang.protect_for_counter = valor,
-        _ => {}
-    }
-}
-
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
@@ -56,7 +31,7 @@ fn main() {
             if clave == "input" {
                 inputs.push(valor.as_bytes().to_vec());
             } else if clave != "debug-line" {
-                aplicar_flag(&mut lang, clave, valor == "1" || valor == "true");
+                lang.aplicar_flag(clave, valor == "1" || valor == "true");
             }
         }
     }

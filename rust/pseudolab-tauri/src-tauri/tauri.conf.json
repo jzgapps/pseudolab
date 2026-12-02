@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PseudoLab",
+  "version": "1.0.0",
+  "identifier": "com.jzgsena.pseudolab",
+  "build": {
+    "frontendDist": "../../../site"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "PseudoLab — Pseudocódigo compatible con PSeInt",
+        "width": 1150,
+        "height": 780,
+        "minWidth": 820,
+        "minHeight": 560
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "category": "Education",
+    "shortDescription": "Intérprete de pseudocódigo compatible con PSeInt",
+    "longDescription": "PseudoLab ejecuta pseudocódigo con sintaxis compatible con PSeInt (.psc), con motor en Rust/WebAssembly."
+  }
+}
